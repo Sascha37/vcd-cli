@@ -1,0 +1,41 @@
+#!/bin/bash
+#vcd - cd wrapper with bookmarks
+function vcd() {
+
+    if [[ $# -gt 0 ]]
+    then
+        case $1 in
+        "add")
+            echo not yet implemented;;
+        "delete")
+            echo not yet implemented;;
+        *)
+            if [[ $# -gt 1 ]]
+            then
+                echo too many arguments
+            return 1
+            fi
+
+            SEARCH=$(__vcd_search $1)
+            # When there was no search result
+            if [[ -z $SEARCH ]]
+            then
+                cd $1
+            else
+                cd $SEARCH
+            fi
+        esac
+    fi
+
+    
+    if [[ $# == 0 ]]
+    then
+        echo "Usage: vcd [path]"
+    fi
+}
+
+function __vcd_search() {
+    INPUT="(?<!/)$1(?!/)"
+    RESULT=$(grep -w -P $INPUT /home/sascha/.local/share/vcd/file | cut -f2 -d' ')
+    echo $RESULT
+}
