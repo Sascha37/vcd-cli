@@ -51,11 +51,18 @@ function vcd() {
                 __vcd_print "no entry found for $2"
                 return 1
             fi
+
+            # Search returns a line number so we delete that number in the file
+            PATTERN="$(__vcd_search $2)d"
+            if sed -i $PATTERN $__vcd_directory/bookmarks
+            then
+                __vcd_print "successfully deleted bookmark $2"
+            fi
             ;;
         *)
             if [[ $# -gt 1 ]]
             then
-                echo too many arguments
+                __vcd_print "too many arguments \n'vcd help' for more info"
             return 1
             fi
 
@@ -65,7 +72,10 @@ function vcd() {
             then
                 cd $1
             else
-                cd $SEARCH
+                # The search returns the line number, so we search for the line with said number
+                PATTERN="$SEARCH!d"
+                LOCATION=$(sed $PATTERN $__vcd_directory/bookmarks | cut -f2 -d' ')
+                cd $LOCATION
             fi
         esac
     fi
@@ -77,9 +87,10 @@ function vcd() {
     fi
 }
 
+# For the search we will only look at the left column, returns line where found
 function __vcd_search() {
     INPUT="(?<!/)$1(?!/)"
-    RESULT=$(grep -w -P $INPUT $__vcd_directory/bookmarks | cut -f2 -d' ')
+    RESULT=$(cut -f1 -d' ' $__vcd_directory/bookmarks | grep -n -w -P $INPUT | cut -f1 -d':')
     echo $RESULT
 }
 
