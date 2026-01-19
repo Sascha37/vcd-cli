@@ -12,7 +12,7 @@ __vcd_color1="\033[33m"
 __vcd_color2="\033[37m"
 # --------------
 
-# TODO: add, delete, ignore, list should be invalid names
+__vcd_invalid_names=("add","delete","list","help")
 
 function vcd() {
     __vcd_check
@@ -23,32 +23,38 @@ function vcd() {
         "add")
             if [[ ! $# = 3 ]]
             then
-                __vcd_print "usage for add: vcd add [name] [path]"
+                __vcd_print "add - Usage: vcd add [name] [path]"
                 return 1
             fi
 
             if [[ ! -z $(__vcd_search $2) ]]
             then
-                __vcd_print "entry $2 already exists, if you want to replace it, delete it first with vcd delete"
+                __vcd_print "add: entry $2 already exists, if you want to replace it, delete it first with vcd delete"
+                return 1
+            fi
+            
+            if [[ ! -z $(echo $__vcd_invalid_names | grep $2) ]]
+            then
+                __vcd_print "add - invalid name used. list of invaid names: $__vcd_invalid_names"
                 return 1
             fi
 
             if echo "$2 $3" >> $__vcd_directory/bookmarks
             then
-                __vcd_print "successfully created bookmark: $2 $3"
+                __vcd_print "add: successfully created bookmark: $2 $3"
                 return 0
             fi
             ;;
         "delete")
             if [[ ! $# = 2 ]]
             then
-                __vcd_print "usage for delete: vcd delete [name]"
+                __vcd_print "delete - Usage: vcd delete [name]"
                 return 1
             fi
 
             if [[ -z $(__vcd_search $2) ]]
             then
-                __vcd_print "no entry found for $2"
+                __vcd_print "delete: no entry found for $2"
                 return 1
             fi
 
@@ -56,8 +62,26 @@ function vcd() {
             PATTERN="$(__vcd_search $2)d"
             if sed -i $PATTERN $__vcd_directory/bookmarks
             then
-                __vcd_print "successfully deleted bookmark $2"
+                __vcd_print "delete: successfully deleted bookmark $2"
             fi
+            ;;
+        "help")
+            if [[ $# -gt 1 ]]
+            then
+                __vcd_print "help: too many arguments"
+                return 1
+            fi
+            __vcd_print "Usage: vcd [OPTION] [ARGUMENT(S)]\nadd [NAME] [LOCATION] // Adds a bookmark.\ndelete [NAME] // Deletes bookmark.\nhelp // Shows command usage.\nlist // Lists all bookmarks."
+            return 0
+            ;;
+        "list")
+            if [[ $# -gt 1 ]]
+            then
+                __vcd_print "list: too many arguments"
+                return 1
+            fi
+            cat $__vcd_directory/bookmarks
+            return 0
             ;;
         *)
             if [[ $# -gt 1 ]]
@@ -83,7 +107,7 @@ function vcd() {
     
     if [[ $# == 0 ]]
     then
-        echo "Usage: vcd [path]"
+        __vcd_print "Usage: vcd help"
     fi
 }
 
