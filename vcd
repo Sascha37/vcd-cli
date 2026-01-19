@@ -35,7 +35,7 @@ function vcd() {
             
             if [[ ! -z $(echo $__vcd_invalid_names | grep $2) ]]
             then
-                __vcd_print "add - invalid name used. list of invaid names: $__vcd_invalid_names"
+                __vcd_print "add: invalid name used. list of invaid names: $__vcd_invalid_names"
                 return 1
             fi
 
