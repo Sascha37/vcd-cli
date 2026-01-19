@@ -27,16 +27,31 @@ function vcd() {
                 return 1
             fi
 
-
             if [[ ! -z $(__vcd_search $2) ]]
             then
                 __vcd_print "entry $2 already exists, if you want to replace it, delete it first with vcd delete"
                 return 1
             fi
-            echo "$2 $3" >> $__vcd_directory/bookmarks
+
+            if echo "$2 $3" >> $__vcd_directory/bookmarks
+            then
+                __vcd_print "successfully created bookmark: $2 $3"
+                return 0
+            fi
             ;;
         "delete")
-            echo not yet implemented;;
+            if [[ ! $# = 2 ]]
+            then
+                __vcd_print "usage for delete: vcd delete [name]"
+                return 1
+            fi
+
+            if [[ -z $(__vcd_search $2) ]]
+            then
+                __vcd_print "no entry found for $2"
+                return 1
+            fi
+            ;;
         *)
             if [[ $# -gt 1 ]]
             then
@@ -72,7 +87,6 @@ function __vcd_check() {
     # Check if the specified directory doesnt exists, if so create it
     if [[ ! -d  $__vcd_directory ]]
     then
-         directory does not exist
         mkdir -p $__vcd_directory
     fi
 
@@ -80,12 +94,11 @@ function __vcd_check() {
     # Check if the bookmarks file doesnt exists, if so create it
     if [[ ! -f $FILE ]]
     then
-        echo file does not exist
         touch $FILE
     fi
 }
 
-# Custom print function that colorizes text if $__vcd_color is set
+# Custom print function that colorizes text if $__vcd_color1 and $__vcd_color2 is set
 function __vcd_print() {
     if [[ -z $__vcd_color1 ]] || [[ -z $__vcd_color2 ]]
     then
