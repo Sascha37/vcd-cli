@@ -14,6 +14,7 @@ __vcd_color2="\033[37m"
 
 __vcd_invalid_names=("add","delete","list","help")
 
+
 function vcd() {
     __vcd_check
 
@@ -33,7 +34,7 @@ function vcd() {
                 return 1
             fi
             
-            if [[ ! -z $(echo $__vcd_invalid_names | grep $2) ]]
+            if [[ ! -z $(echo $__vcd_invalid_names | grep -w $2) ]]
             then
                 __vcd_print "add: invalid name used. list of invaid names: $__vcd_invalid_names"
                 return 1
@@ -94,7 +95,10 @@ function vcd() {
             # When there was no search result
             if [[ -z $SEARCH ]]
             then
-                cd $1
+                if ! cd $1 2> /dev/null
+                then
+                __vcd_print "cd: failed to cd into $1"
+                fi
             else
                 # The search returns the line number, so we search for the line with said number
                 PATTERN="$SEARCH!d"
